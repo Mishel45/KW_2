@@ -1,0 +1,50 @@
+package ru.skypro.exam_questions_generator.service;
+
+import model.Question;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Collection;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class ExaminerServiceImplTest {
+    @Mock
+    private QuestionService javaService;
+    @Mock
+    private QuestionService mathService;
+
+    @InjectMocks
+    private ExaminerServiceImpl out;
+    private final Question q1 = new Question("Q1", "A1");
+    private final Question q2 = new Question("M2", "A1");
+    private final Question q3 = new Question("Q3", "A3");
+
+    @BeforeEach
+    void setUp() {
+        out = new ExaminerServiceImpl(List.of(javaService, mathService));
+    }
+
+    @Test
+    void getQuestions_ShouldReturnRequestedAmountOfUniqueQuestions() {
+        when(javaService.getAll()).thenReturn(List.of(q1, q3));
+        when(mathService.getAll()).thenReturn(List.of(q2));
+        Collection<Question> result = out.getQuestions(2);
+        assertEquals(2, result.size());
+        assertTrue(List.of(q1, q2, q3).containsAll(result));
+    }
+
+    @Test
+    void getQuestions_ShouldThrowException_WhenAmountGreaterThanTotal() {
+        when(javaService.getAll()).thenReturn(List.of(q1));
+        when(mathService.getAll()).thenReturn(List.of(q2));
+        assertThrows(RuntimeException.class, () -> out.getQuestions(5));
+    }
+}
